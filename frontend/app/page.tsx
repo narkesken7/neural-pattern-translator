@@ -3,6 +3,7 @@ import ArchitectureDiagram from "./components/ArchitectureDiagram";
 import { useState, useEffect } from "react";
 import BrainTopomap from "./components/BrainTopomap";
 import ComparisonMode from "./components/ComparisonMode";
+import UploadPanel from "./components/UploadPanel";
 // Types
 interface Hypothesis {
   rank: number;
@@ -88,7 +89,45 @@ export default function Home() {
   const [stage, setStage] = useState(STAGES.IDLE);
   const [visibleHypotheses, setVisibleHypotheses] = useState(0);
   const [showMethodology, setShowMethodology] = useState(false);
+  const [uploadResult, setUploadResult] = useState<any>(null);
+  const [uploadProcessing, setUploadProcessing] = useState(false);
 
+  async function handleUploadFeatures(features: any, context: string) {
+    setUploadProcessing(true);
+    setUploadResult(null);
+
+    try {
+      const res = await fetch("/api/reason", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          example: {
+            title: "User-Uploaded EEG Recording",
+            description: "Custom EEG data uploaded for analysis",
+            task_context: context,
+            features: features,
+          },
+        }),
+      });
+      const data = await res.json();
+
+      if (data.error) {
+        console.error("Reasoning failed:", data.error);
+        setUploadProcessing(false);
+        return;
+      }
+
+      setUploadResult({
+        features,
+        structured_analysis: data.structured_analysis,
+        narrative: data.narrative,
+        live: true,
+      });
+    } catch (err) {
+      console.error("Upload reasoning failed:", err);
+    }
+    setUploadProcessing(false);
+  }
   const [fullExamples, setFullExamples] = useState<any[]>([]);
 
   useEffect(() => {
@@ -335,7 +374,124 @@ export default function Home() {
         <div className="max-w-4xl mx-auto px-6">
           <ArchitectureDiagram />
         </div>
-        
+        {/* Upload Your Own */}
+        <div className="max-w-4xl mx-auto px-6 py-12">
+          <p className="text-[10px] text-gray-600 uppercase tracking-widest mb-6">
+            Try It Yourself
+          </p>
+          <UploadPanel
+            onFeaturesReady={handleUploadFeatures}
+            isProcessing={uploadProcessing}
+          />
+
+          {/* Upload Results */}
+          {uploadResult && (
+            <div className="mt-8 space-y-6">
+              <p className="text-[10px] text-gray-600 uppercase tracking-widest">
+                Live Analysis Results
+              </p>
+
+              {/* Patterns */}
+              {uploadResult.structured_analysis?.detected_patterns && (
+                <div>
+                  <p className="text-[10px] text-gray-700 mb-2">Detected Patterns</p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {uploadResult.structured_analysis.detected_patterns.map(
+                      (p: any, i: number) => (
+                        <div
+                          key={i}
+                          className="bg-[#0c0c16] border border-gray-800/40 rounded-lg p-4"
+                        >
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-sm text-gray-200">
+                              {p.pattern_name}
+                            </span>
+                            <span
+                              className={`text-[10px] px-2 py-0.5 rounded-full border ${
+                                p.confidence === "high"
+                                  ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/25"
+                                  : p.confidence === "medium"
+                                  ? "bg-amber-500/15 text-amber-400 border-amber-500/25"
+                                  : "bg-red-500/15 text-red-400 border-red-500/25"
+                              }`}
+                            >
+                              {p.confidence}
+                            </span>
+                          </div>
+                          <p className="text-xs text-gray-500">{p.description}</p>
+                        </div>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Hypotheses */}
+              {uploadResult.structured_analysis?.cognitive_hypotheses && (
+                <div>
+                  <p className="text-[10px] text-gray-700 mb-2">Cognitive Hypotheses</p>
+                  <div className="space-y-3">
+                    {uploadResult.structured_analysis.cognitive_hypotheses.map(
+                      (h: any, i: number) => (
+                        <div
+                          key={i}
+                          className="bg-[#0c0c16] border border-gray-800/40 rounded-lg p-5"
+                        >
+                          <div className="flex items-start justify-between mb-2">
+                            <span className="text-sm font-medium text-gray-100">
+                              {h.hypothesis}
+                            </span>
+                            <span
+                              className={`text-[10px] px-2 py-0.5 rounded-full border ml-3 whitespace-nowrap ${
+                                h.confidence_level === "high"
+                                  ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/25"
+                                  : h.confidence_level === "medium"
+                                  ? "bg-amber-500/15 text-amber-400 border-amber-500/25"
+                                  : "bg-red-500/15 text-red-400 border-red-500/25"
+                              }`}
+                            >
+                              {h.confidence_level}
+                            </span>
+                          </div>
+                          <p className="text-xs text-gray-500">{h.reasoning}</p>
+                        </div>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Narrative */}
+              {uploadResult.narrative && (
+                <div>
+                  <p className="text-[10px] text-gray-700 mb-2">Interpretation</p>
+                  <div className="bg-[#0c0c16] border border-gray-800/40 rounded-lg p-6">
+                    <p className="text-sm text-gray-400 leading-relaxed whitespace-pre-line">
+                      {uploadResult.narrative}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Uncertainty */}
+              {uploadResult.structured_analysis?.uncertainty_statement && (
+                <div className="bg-amber-500/[0.03] border border-amber-500/10 rounded-lg p-5">
+                  <p className="text-xs text-amber-500/70 font-medium mb-1.5">
+                    Limitations & Uncertainty
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {uploadResult.structured_analysis.uncertainty_statement}
+                  </p>
+                </div>
+              )}
+
+              <div className="flex items-center gap-2 text-[10px] text-gray-700">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                Analyzed live with Gemini 3
+              </div>
+            </div>
+          )}
+        </div>
         {/* Comparison Mode */}
         {reasoning.length >= 2 && (
           <div className="max-w-4xl mx-auto px-6 py-12">
