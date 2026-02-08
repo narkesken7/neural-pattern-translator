@@ -1,0 +1,558 @@
+[
+  {
+    "id": "auditory",
+    "title": "Auditory Evoked Response",
+    "description": "Neural response to auditory stimulation (beep tones). Expect activity in temporal regions with N100/P200 components.",
+    "task_context": "Subject heard brief beep tones presented to left and right ears. This is a passive listening paradigm.",
+    "features": {
+      "condition": "auditory",
+      "n_epochs": 127,
+      "erp_peak": {
+        "peak_channel": "EEG 036",
+        "peak_latency_ms": 99.9,
+        "peak_amplitude_uV": 6.89
+      },
+      "band_powers": {
+        "delta": {
+          "mean_power": 0.0,
+          "max_channel": "EEG 003",
+          "max_power": 0.0
+        },
+        "theta": {
+          "mean_power": 0.0,
+          "max_channel": "EEG 003",
+          "max_power": 0.0
+        },
+        "alpha": {
+          "mean_power": 0.0,
+          "max_channel": "EEG 054",
+          "max_power": 0.0
+        },
+        "beta": {
+          "mean_power": 0.0,
+          "max_channel": "EEG 007",
+          "max_power": 0.0
+        },
+        "low_gamma": {
+          "mean_power": 0.0,
+          "max_channel": "EEG 004",
+          "max_power": 0.0
+        }
+      },
+      "active_channels": [
+        {
+          "channel": "EEG 036",
+          "amplitude_uV": 6.89
+        },
+        {
+          "channel": "EEG 060",
+          "amplitude_uV": 6.63
+        },
+        {
+          "channel": "EEG 044",
+          "amplitude_uV": 6.41
+        },
+        {
+          "channel": "EEG 057",
+          "amplitude_uV": 5.75
+        },
+        {
+          "channel": "EEG 058",
+          "amplitude_uV": 5.28
+        }
+      ],
+      "time_course_peaks": [
+        {
+          "latency_ms": 93.2,
+          "amplitude_uV": 3.88
+        },
+        {
+          "latency_ms": 233.1,
+          "amplitude_uV": 1.8
+        }
+      ],
+      "time_window_ms": [
+        -199.8,
+        499.5
+      ],
+      "channels_total": 59,
+      "channel_names": [
+        "EEG 001",
+        "EEG 002",
+        "EEG 003",
+        "EEG 004",
+        "EEG 005",
+        "EEG 006",
+        "EEG 007",
+        "EEG 008",
+        "EEG 009",
+        "EEG 010",
+        "EEG 011",
+        "EEG 012",
+        "EEG 013",
+        "EEG 014",
+        "EEG 015",
+        "EEG 016",
+        "EEG 017",
+        "EEG 018",
+        "EEG 019",
+        "EEG 020",
+        "EEG 021",
+        "EEG 022",
+        "EEG 023",
+        "EEG 024",
+        "EEG 025",
+        "EEG 026",
+        "EEG 027",
+        "EEG 028",
+        "EEG 029",
+        "EEG 030",
+        "EEG 031",
+        "EEG 032",
+        "EEG 033",
+        "EEG 034",
+        "EEG 035",
+        "EEG 036",
+        "EEG 037",
+        "EEG 038",
+        "EEG 039",
+        "EEG 040",
+        "EEG 041",
+        "EEG 042",
+        "EEG 043",
+        "EEG 044",
+        "EEG 045",
+        "EEG 046",
+        "EEG 047",
+        "EEG 048",
+        "EEG 049",
+        "EEG 050",
+        "EEG 051",
+        "EEG 052",
+        "EEG 054",
+        "EEG 055",
+        "EEG 056",
+        "EEG 057",
+        "EEG 058",
+        "EEG 059",
+        "EEG 060"
+      ]
+    }
+  },
+  {
+    "id": "visual",
+    "title": "Visual Evoked Response",
+    "description": "Neural response to visual stimulation (checkerboard patterns). Expect activity in occipital regions with P100/N170 components.",
+    "task_context": "Subject viewed checkerboard patterns presented to left and right visual fields. This is a passive viewing paradigm.",
+    "features": {
+      "condition": "visual",
+      "n_epochs": 132,
+      "erp_peak": {
+        "peak_channel": "EEG 056",
+        "peak_latency_ms": 179.8,
+        "peak_amplitude_uV": -7.57
+      },
+      "band_powers": {
+        "delta": {
+          "mean_power": 0.0,
+          "max_channel": "EEG 003",
+          "max_power": 0.0
+        },
+        "theta": {
+          "mean_power": 0.0,
+          "max_channel": "EEG 054",
+          "max_power": 0.0
+        },
+        "alpha": {
+          "mean_power": 0.0,
+          "max_channel": "EEG 054",
+          "max_power": 0.0
+        },
+        "beta": {
+          "mean_power": 0.0,
+          "max_channel": "EEG 007",
+          "max_power": 0.0
+        },
+        "low_gamma": {
+          "mean_power": 0.0,
+          "max_channel": "EEG 004",
+          "max_power": 0.0
+        }
+      },
+      "active_channels": [
+        {
+          "channel": "EEG 056",
+          "amplitude_uV": -7.57
+        },
+        {
+          "channel": "EEG 055",
+          "amplitude_uV": -6.19
+        },
+        {
+          "channel": "EEG 044",
+          "amplitude_uV": -5.9
+        },
+        {
+          "channel": "EEG 045",
+          "amplitude_uV": -5.86
+        },
+        {
+          "channel": "EEG 054",
+          "amplitude_uV": -5.61
+        }
+      ],
+      "time_course_peaks": [
+        {
+          "latency_ms": 86.6,
+          "amplitude_uV": 2.17
+        },
+        {
+          "latency_ms": 259.7,
+          "amplitude_uV": 3.39
+        }
+      ],
+      "time_window_ms": [
+        -199.8,
+        499.5
+      ],
+      "channels_total": 59,
+      "channel_names": [
+        "EEG 001",
+        "EEG 002",
+        "EEG 003",
+        "EEG 004",
+        "EEG 005",
+        "EEG 006",
+        "EEG 007",
+        "EEG 008",
+        "EEG 009",
+        "EEG 010",
+        "EEG 011",
+        "EEG 012",
+        "EEG 013",
+        "EEG 014",
+        "EEG 015",
+        "EEG 016",
+        "EEG 017",
+        "EEG 018",
+        "EEG 019",
+        "EEG 020",
+        "EEG 021",
+        "EEG 022",
+        "EEG 023",
+        "EEG 024",
+        "EEG 025",
+        "EEG 026",
+        "EEG 027",
+        "EEG 028",
+        "EEG 029",
+        "EEG 030",
+        "EEG 031",
+        "EEG 032",
+        "EEG 033",
+        "EEG 034",
+        "EEG 035",
+        "EEG 036",
+        "EEG 037",
+        "EEG 038",
+        "EEG 039",
+        "EEG 040",
+        "EEG 041",
+        "EEG 042",
+        "EEG 043",
+        "EEG 044",
+        "EEG 045",
+        "EEG 046",
+        "EEG 047",
+        "EEG 048",
+        "EEG 049",
+        "EEG 050",
+        "EEG 051",
+        "EEG 052",
+        "EEG 054",
+        "EEG 055",
+        "EEG 056",
+        "EEG 057",
+        "EEG 058",
+        "EEG 059",
+        "EEG 060"
+      ]
+    }
+  },
+  {
+    "id": "lateralization",
+    "title": "Hemispheric Lateralization: Left Stimuli",
+    "description": "Comparing neural responses to left-ear auditory vs left-visual-field stimuli. Reveals how different sensory modalities activate different brain regions.",
+    "task_context": "Comparing left-lateralized stimuli across modalities: left-ear beeps vs left-visual-field checkerboards. Expect distinct spatial activation patterns.",
+    "features": {
+      "auditory_left": {
+        "condition": "auditory_left",
+        "n_epochs": 60,
+        "erp_peak": {
+          "peak_channel": "EEG 036",
+          "peak_latency_ms": 99.9,
+          "peak_amplitude_uV": 7.65
+        },
+        "band_powers": {
+          "delta": {
+            "mean_power": 0.0,
+            "max_channel": "EEG 003",
+            "max_power": 0.0
+          },
+          "theta": {
+            "mean_power": 0.0,
+            "max_channel": "EEG 003",
+            "max_power": 0.0
+          },
+          "alpha": {
+            "mean_power": 0.0,
+            "max_channel": "EEG 054",
+            "max_power": 0.0
+          },
+          "beta": {
+            "mean_power": 0.0,
+            "max_channel": "EEG 007",
+            "max_power": 0.0
+          },
+          "low_gamma": {
+            "mean_power": 0.0,
+            "max_channel": "EEG 004",
+            "max_power": 0.0
+          }
+        },
+        "active_channels": [
+          {
+            "channel": "EEG 036",
+            "amplitude_uV": 7.65
+          },
+          {
+            "channel": "EEG 060",
+            "amplitude_uV": 7.57
+          },
+          {
+            "channel": "EEG 057",
+            "amplitude_uV": 6.45
+          },
+          {
+            "channel": "EEG 044",
+            "amplitude_uV": 6.41
+          },
+          {
+            "channel": "EEG 058",
+            "amplitude_uV": 6.28
+          }
+        ],
+        "time_course_peaks": [
+          {
+            "latency_ms": 93.2,
+            "amplitude_uV": 4.13
+          },
+          {
+            "latency_ms": 299.7,
+            "amplitude_uV": 1.74
+          }
+        ],
+        "time_window_ms": [
+          -199.8,
+          499.5
+        ],
+        "channels_total": 59,
+        "channel_names": [
+          "EEG 001",
+          "EEG 002",
+          "EEG 003",
+          "EEG 004",
+          "EEG 005",
+          "EEG 006",
+          "EEG 007",
+          "EEG 008",
+          "EEG 009",
+          "EEG 010",
+          "EEG 011",
+          "EEG 012",
+          "EEG 013",
+          "EEG 014",
+          "EEG 015",
+          "EEG 016",
+          "EEG 017",
+          "EEG 018",
+          "EEG 019",
+          "EEG 020",
+          "EEG 021",
+          "EEG 022",
+          "EEG 023",
+          "EEG 024",
+          "EEG 025",
+          "EEG 026",
+          "EEG 027",
+          "EEG 028",
+          "EEG 029",
+          "EEG 030",
+          "EEG 031",
+          "EEG 032",
+          "EEG 033",
+          "EEG 034",
+          "EEG 035",
+          "EEG 036",
+          "EEG 037",
+          "EEG 038",
+          "EEG 039",
+          "EEG 040",
+          "EEG 041",
+          "EEG 042",
+          "EEG 043",
+          "EEG 044",
+          "EEG 045",
+          "EEG 046",
+          "EEG 047",
+          "EEG 048",
+          "EEG 049",
+          "EEG 050",
+          "EEG 051",
+          "EEG 052",
+          "EEG 054",
+          "EEG 055",
+          "EEG 056",
+          "EEG 057",
+          "EEG 058",
+          "EEG 059",
+          "EEG 060"
+        ]
+      },
+      "visual_left": {
+        "condition": "visual_left",
+        "n_epochs": 71,
+        "erp_peak": {
+          "peak_channel": "EEG 056",
+          "peak_latency_ms": 173.2,
+          "peak_amplitude_uV": -11.48
+        },
+        "band_powers": {
+          "delta": {
+            "mean_power": 0.0,
+            "max_channel": "EEG 003",
+            "max_power": 0.0
+          },
+          "theta": {
+            "mean_power": 0.0,
+            "max_channel": "EEG 056",
+            "max_power": 0.0
+          },
+          "alpha": {
+            "mean_power": 0.0,
+            "max_channel": "EEG 054",
+            "max_power": 0.0
+          },
+          "beta": {
+            "mean_power": 0.0,
+            "max_channel": "EEG 007",
+            "max_power": 0.0
+          },
+          "low_gamma": {
+            "mean_power": 0.0,
+            "max_channel": "EEG 004",
+            "max_power": 0.0
+          }
+        },
+        "active_channels": [
+          {
+            "channel": "EEG 056",
+            "amplitude_uV": -11.48
+          },
+          {
+            "channel": "EEG 055",
+            "amplitude_uV": -8.87
+          },
+          {
+            "channel": "EEG 059",
+            "amplitude_uV": -7.73
+          },
+          {
+            "channel": "EEG 052",
+            "amplitude_uV": -7.55
+          },
+          {
+            "channel": "EEG 051",
+            "amplitude_uV": -6.85
+          }
+        ],
+        "time_course_peaks": [
+          {
+            "latency_ms": 179.8,
+            "amplitude_uV": 3.54
+          },
+          {
+            "latency_ms": 333.0,
+            "amplitude_uV": 1.77
+          }
+        ],
+        "time_window_ms": [
+          -199.8,
+          499.5
+        ],
+        "channels_total": 59,
+        "channel_names": [
+          "EEG 001",
+          "EEG 002",
+          "EEG 003",
+          "EEG 004",
+          "EEG 005",
+          "EEG 006",
+          "EEG 007",
+          "EEG 008",
+          "EEG 009",
+          "EEG 010",
+          "EEG 011",
+          "EEG 012",
+          "EEG 013",
+          "EEG 014",
+          "EEG 015",
+          "EEG 016",
+          "EEG 017",
+          "EEG 018",
+          "EEG 019",
+          "EEG 020",
+          "EEG 021",
+          "EEG 022",
+          "EEG 023",
+          "EEG 024",
+          "EEG 025",
+          "EEG 026",
+          "EEG 027",
+          "EEG 028",
+          "EEG 029",
+          "EEG 030",
+          "EEG 031",
+          "EEG 032",
+          "EEG 033",
+          "EEG 034",
+          "EEG 035",
+          "EEG 036",
+          "EEG 037",
+          "EEG 038",
+          "EEG 039",
+          "EEG 040",
+          "EEG 041",
+          "EEG 042",
+          "EEG 043",
+          "EEG 044",
+          "EEG 045",
+          "EEG 046",
+          "EEG 047",
+          "EEG 048",
+          "EEG 049",
+          "EEG 050",
+          "EEG 051",
+          "EEG 052",
+          "EEG 054",
+          "EEG 055",
+          "EEG 056",
+          "EEG 057",
+          "EEG 058",
+          "EEG 059",
+          "EEG 060"
+        ]
+      }
+    }
+  }
+]
