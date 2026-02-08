@@ -1,0 +1,247 @@
+[
+  {
+    "id": "auditory",
+    "title": "Auditory Evoked Response",
+    "description": "Neural response to auditory stimulation (beep tones). Expect activity in temporal regions with N100/P200 components.",
+    "task_context": "Subject heard brief beep tones presented to left and right ears. This is a passive listening paradigm.",
+    "structured_analysis": {
+      "detected_patterns": [
+        {
+          "pattern_name": "N100 Auditory Evoked Potential",
+          "description": "A robust positive-going deflection peaking at approximately 99.9 ms, consistent with the N1 (or N100) component of the auditory evoked response.",
+          "supporting_features": [
+            "erp_peak: 99.9 ms",
+            "peak_amplitude_uV: 6.89",
+            "time_course_peaks: 93.2 ms"
+          ],
+          "confidence": "high"
+        },
+        {
+          "pattern_name": "P200 Late Sensory Component",
+          "description": "A secondary peak at 233.1 ms, likely representing the P200 component associated with stimulus classification and sensory gating.",
+          "supporting_features": [
+            "time_course_peaks: 233.1 ms",
+            "amplitude_uV: 1.8"
+          ],
+          "confidence": "medium"
+        },
+        {
+          "pattern_name": "Spectral Power Nullification",
+          "description": "All frequency band powers (delta through low_gamma) are reported as 0.0, indicating either a data processing artifact, aggressive filtering, or a calculation error in the feature extraction pipeline.",
+          "supporting_features": [
+            "band_powers: 0.0 for all bands"
+          ],
+          "confidence": "high"
+        }
+      ],
+      "cognitive_hypotheses": [
+        {
+          "rank": 1,
+          "hypothesis": "Primary Sensory Registration",
+          "reasoning": "The latency of 99.9 ms is the classic window for the N100, which reflects the arrival of auditory information in the primary auditory cortex (Heschl's gyrus) and surrounding secondary areas.",
+          "supporting_evidence": [
+            "Peak latency 99.9 ms",
+            "127 epochs averaged",
+            "Passive listening paradigm"
+          ],
+          "confidence_level": "high",
+          "alternative_explanations": [
+            "Exogenous response to stimulus intensity rather than sensory processing per se."
+          ]
+        },
+        {
+          "rank": 2,
+          "hypothesis": "Sensory Habituation or Low Salience",
+          "reasoning": "The P200 component (233.1 ms) is significantly lower in amplitude (1.8 uV) compared to the N100 (6.89 uV). In passive paradigms, repeated 'beep' tones often lead to a reduction in later ERP components as the stimulus is deemed non-salient.",
+          "supporting_evidence": [
+            "Amplitude drop from 6.89 uV to 1.8 uV",
+            "Passive listening context"
+          ],
+          "confidence_level": "medium",
+          "alternative_explanations": [
+            "Neural fatigue",
+            "Signal-to-noise ratio degradation in later time windows"
+          ]
+        }
+      ],
+      "rejected_interpretations": [
+        {
+          "interpretation": "P300 Endogenous Component",
+          "reason_rejected": "No significant peak is observed in the 300-450 ms window. The passive nature of the task and the lack of an 'oddball' or target stimulus make a P300 response unlikely."
+        },
+        {
+          "interpretation": "Spectral Power Analysis",
+          "reason_rejected": "The provided band power values are all 0.0, making any interpretation of oscillatory dynamics (e.g., alpha desynchronization) impossible and scientifically invalid."
+        }
+      ],
+      "uncertainty_statement": "The primary source of uncertainty is the lack of a standardized electrode montage map (e.g., 10-20 system) to confirm if EEG 036 corresponds to the vertex (Cz) or temporal lobes. Additionally, the zeroed band power data suggests a significant loss of information regarding the brain's background state.",
+      "what_this_is_not": "This analysis is not a clinical assessment of auditory threshold or hearing health. It does not indicate the subject's level of conscious attention or comprehension of the stimuli.",
+      "methodology_note": "The ERP is derived from 127 epochs, which is a sufficient sample size for stable N100/P200 estimation in a passive paradigm. The time window (-199.8 to 499.5 ms) is standard for capturing early and mid-latency auditory components."
+    },
+    "narrative": "In this passive auditory experiment, the brain\u2019s response to the simple \"beep\" tones is dominated by a very clear signature of early sensory processing. The most prominent feature is a robust N100 component, peaking almost exactly at 100 milliseconds. This likely reflects the initial arrival of the auditory information in the primary auditory cortex. With an amplitude of nearly 7 microvolts, it is a remarkably stable signal, suggesting that the brain is effectively registering these external stimuli even without the subject\u2019s active attention or task engagement.\n\nAs we move further into the time course, the neural response shifts significantly. We see a secondary peak, the P200, at approximately 233 milliseconds, but its amplitude is notably smaller than the initial N100. This sharp drop-off is typical in passive paradigms; it likely indicates sensory gating or habituation. Essentially, once the brain identifies the sound as a predictable, non-salient stimulus, it appears to \"dial down\" the neural resources allocated to it. This interpretation is supported by the absence of a P300 component, which we wouldn't expect to see anyway since there were no \"target\" sounds or oddballs to capture the subject's conscious focus.\n\nHowever, there are some technical mysteries in the data. The spectral power for all frequency bands\u2014from delta to gamma\u2014was recorded as zero. This is almost certainly a processing artifact or a calculation error in the pipeline, as a living brain is never truly silent across the frequency spectrum. Furthermore, while the ERPs are clear, we lack a confirmed electrode map to verify exactly where on the scalp these signals were strongest. \n\nWhat remains to be seen is how these early sensory signatures would change if the stimuli were given more \"weight\"\u2014for instance, if the subject were asked to count the tones. Additionally, what would the underlying oscillatory dynamics, such as alpha or theta power, have revealed about the subject's level of arousal during the session?"
+  },
+  {
+    "id": "visual",
+    "title": "Visual Evoked Response",
+    "description": "Neural response to visual stimulation (checkerboard patterns). Expect activity in occipital regions with P100/N170 components.",
+    "task_context": "Subject viewed checkerboard patterns presented to left and right visual fields. This is a passive viewing paradigm.",
+    "structured_analysis": {
+      "detected_patterns": [
+        {
+          "pattern_name": "N170 Visual Component",
+          "description": "A prominent negative-going deflection peaking at approximately 180ms, localized to posterior sensors.",
+          "supporting_features": [
+            "peak_latency_ms: 179.8",
+            "peak_amplitude_uV: -7.57",
+            "active_channels: EEG 056, EEG 055"
+          ],
+          "confidence": "high"
+        },
+        {
+          "pattern_name": "P100 (P1) Component",
+          "description": "An early positive deflection occurring around 87ms, consistent with primary visual cortex activation.",
+          "supporting_features": [
+            "latency_ms: 86.6",
+            "amplitude_uV: 2.17"
+          ],
+          "confidence": "high"
+        },
+        {
+          "pattern_name": "Late Positive Deflection",
+          "description": "A positive peak at 260ms following the N170, likely representing secondary visual processing or stimulus evaluation.",
+          "supporting_features": [
+            "latency_ms: 259.7",
+            "amplitude_uV: 3.39"
+          ],
+          "confidence": "medium"
+        }
+      ],
+      "cognitive_hypotheses": [
+        {
+          "rank": 1,
+          "hypothesis": "Structural Visual Encoding",
+          "reasoning": "The high-amplitude N170 at 179.8ms suggests robust structural encoding of the checkerboard pattern. While often associated with faces, the N170 is also sensitive to high-contrast, repetitive geometric stimuli in passive viewing.",
+          "supporting_evidence": [
+            "Strong negative peak at 179.8ms",
+            "Occipital/Posterior channel activation (EEG 056, 055)"
+          ],
+          "confidence_level": "high",
+          "alternative_explanations": [
+            "The component may represent a delayed N1 rather than a specific N170 if the stimulus contrast was low.",
+            "Potential overlap with motion-sensitive components if the checkerboards were flickering."
+          ]
+        },
+        {
+          "rank": 2,
+          "hypothesis": "Early Sensory Gating",
+          "reasoning": "The P100 peak at 86.6ms indicates intact early-stage processing of luminance and spatial frequency in the extrastriate cortex.",
+          "supporting_evidence": [
+            "Positive deflection at 86.6ms",
+            "Typical latency for P100 in checkerboard paradigms"
+          ],
+          "confidence_level": "high",
+          "alternative_explanations": [
+            "Variations in P100 latency could be due to individual differences in conduction velocity or stimulus eccentricity."
+          ]
+        }
+      ],
+      "rejected_interpretations": [
+        {
+          "interpretation": "P300 Cognitive Target Detection",
+          "reason_rejected": "The paradigm is passive viewing; the peak at 259.7ms is too early for a classic P3b and lacks the task-relevance required for P300 elicitation."
+        },
+        {
+          "interpretation": "Motor Response Preparation",
+          "reason_rejected": "No motor task was required, and the active channels are localized to posterior (visual) rather than central (motor) regions."
+        }
+      ],
+      "uncertainty_statement": "The band power values are reported as 0.0, which suggests that frequency-domain data was either not calculated, filtered out, or the baseline subtraction method removed the steady-state power. This prevents analysis of neural oscillations (alpha/gamma) that usually accompany visual processing.",
+      "what_this_is_not": "This is not a diagnostic assessment of visual acuity or neurological health. It does not indicate conscious recognition of specific objects, only the neural registration of visual contrast and structure.",
+      "methodology_note": "The analysis assumes standard 10-10 or 10-20 electrode positioning where channels 040-060 typically cover the parietal and occipital lobes. The high number of epochs (132) provides a good signal-to-noise ratio for ERP components."
+    },
+    "narrative": "In this passive viewing paradigm, the EEG data reveals a very clear, chronological progression of visual processing as the brain reacts to the checkerboard stimuli. The first sign of activity is a crisp P100 component peaking at roughly 87 milliseconds. This early positive deflection represents the initial sensory gating within the extrastriate cortex, where the brain begins to register basic features like luminance and spatial frequency. It is a fast, reliable signal suggesting that the primary visual pathways are intact and efficiently receiving the input.\n\nFollowing this initial registration, we see a much more pronounced negative-going wave, the N170, peaking around 180 milliseconds over the posterior sensors. While the N170 is famously associated with face processing, in this context, it likely reflects the robust structural encoding of the high-contrast geometric patterns. The significant amplitude of this signal suggests that the brain is dedicating substantial neural resources to mapping the checkerboard\u2019s physical structure. We also observe a later positive deflection at 260 milliseconds; however, since this was a passive task with no target to detect, this likely represents secondary visual evaluation or stimulus \"wrap-up\" rather than a cognitive P300.\n\nIt is worth noting that while these time-domain snapshots are clear, we are missing the oscillatory context. Because frequency-domain data was not available, we cannot observe the alpha or gamma bursts that typically coordinate this type of visual communication. This leaves us with a high-resolution map of when these events occur, but less insight into how different brain regions are \"talking\" to one another during the process. \n\nThis leads us to wonder: how would these early sensory components shift if the participant were actively searching for a pattern change, and what role are underlying neural oscillations playing in modulating these response amplitudes?"
+  },
+  {
+    "id": "lateralization",
+    "title": "Hemispheric Lateralization: Left Stimuli",
+    "description": "Comparing neural responses to left-ear auditory vs left-visual-field stimuli. Reveals how different sensory modalities activate different brain regions.",
+    "task_context": "Comparing left-lateralized stimuli across modalities: left-ear beeps vs left-visual-field checkerboards. Expect distinct spatial activation patterns.",
+    "structured_analysis": {
+      "detected_patterns": [
+        {
+          "pattern_name": "Auditory N100 Complex",
+          "description": "A prominent positive-going deflection peaking at 99.9ms in response to auditory stimuli.",
+          "supporting_features": [
+            "peak_latency_ms: 99.9",
+            "peak_amplitude_uV: 7.65",
+            "active_channels: EEG 036, EEG 060"
+          ],
+          "confidence": "high"
+        },
+        {
+          "pattern_name": "Visual N170/N2 Component",
+          "description": "A high-amplitude negative deflection at 173.2ms, characteristic of visual processing and stimulus categorization.",
+          "supporting_features": [
+            "peak_latency_ms: 173.2",
+            "peak_amplitude_uV: -11.48",
+            "active_channels: EEG 056, EEG 055"
+          ],
+          "confidence": "high"
+        },
+        {
+          "pattern_name": "Late Cognitive Integration (P300-like)",
+          "description": "Secondary peaks observed in both modalities between 299ms and 333ms, suggesting higher-order processing.",
+          "supporting_features": [
+            "auditory_secondary_peak: 299.7ms",
+            "visual_secondary_peak: 333.0ms"
+          ],
+          "confidence": "medium"
+        }
+      ],
+      "cognitive_hypotheses": [
+        {
+          "rank": 1,
+          "hypothesis": "Contralateral Sensory Processing",
+          "reasoning": "Left-sided stimuli in both modalities show activation in higher-indexed channels (EEG 036-060), which typically correspond to the right hemisphere in many high-density layouts, consistent with contralateral projection.",
+          "supporting_evidence": [
+            "Auditory peak at EEG 036",
+            "Visual peak at EEG 056",
+            "Stimulus lateralization: Left"
+          ],
+          "confidence_level": "high",
+          "alternative_explanations": [
+            "The channel numbering may not follow standard 10-10 right-hemisphere conventions.",
+            "Volume conduction from midline sources."
+          ]
+        },
+        {
+          "rank": 2,
+          "hypothesis": "Modality-Specific Temporal Dynamics",
+          "reasoning": "The auditory system exhibits significantly faster primary cortical arrival (99.9ms) compared to the visual system (173.2ms) for these specific stimuli.",
+          "supporting_evidence": [
+            "Auditory latency: 99.9ms",
+            "Visual latency: 173.2ms"
+          ],
+          "confidence_level": "high",
+          "alternative_explanations": [
+            "The visual stimulus (checkerboard) may require more complex feature extraction than the auditory beep, delaying the peak."
+          ]
+        }
+      ],
+      "rejected_interpretations": [
+        {
+          "interpretation": "Frequency-domain spectral analysis",
+          "reason_rejected": "All band power values (delta, theta, alpha, beta, gamma) are reported as 0.0, indicating either a calculation error or that only time-domain ERP data is available."
+        },
+        {
+          "interpretation": "Early Visual P100 Dominance",
+          "reason_rejected": "The primary visual peak occurs at 173.2ms, which is too late for a standard P100, suggesting the N170 or N2 is the dominant feature in this epoch."
+        }
+      ],
+      "uncertainty_statement": "The lack of spectral power data prevents analysis of neural oscillations (e.g., alpha desynchronization). Channel locations are inferred based on numerical indices rather than standard 10-20 labels, which limits spatial precision.",
+      "what_this_is_not": "This analysis is not a clinical assessment of auditory or visual pathway integrity, nor is it a measure of cognitive impairment or attention deficit.",
+      "methodology_note": "Interpretations are based on Event-Related Potential (ERP) peak analysis and spatial distribution of active electrodes within a 500ms post-stimulus window."
+    },
+    "narrative": "When we compare how the brain handles inputs from our left side, we see a fascinating study in both processing speed and spatial mapping. The auditory system acts as the early responder here; left-ear beeps triggered a robust N100 complex at just under 100 milliseconds. In contrast, the visual system took significantly longer, with the left-field checkerboards eliciting a prominent N170/N2 component at roughly 173 milliseconds. This temporal gap likely reflects the more complex computational overhead required for visual feature extraction and categorization compared to the relatively direct pathway of primary auditory processing. Interestingly, both modalities eventually converge on a secondary peak around the 300-millisecond mark, which likely represents the shift from raw sensory registration to higher-order cognitive evaluation.\n\nFrom a spatial perspective, the data aligns well with our expectations of contralateral processing. Since the stimuli were presented on the left, the most intense activity appeared in the higher-indexed channels, specifically around EEG 036 and 056. While we are inferring their positions based on the numerical layout of the array, these clusters typically correspond to the right hemisphere, suggesting the brain is maintaining a consistent spatial map across different senses. However, we are currently viewing this through a narrow window. The absence of spectral power data means we cannot yet determine how rhythmic neural oscillations, such as alpha desynchronization, might be gating these responses or reflecting shifts in covert attention. We also have to consider if the N170\u2019s dominance over the earlier P100 is a result of the specific checkerboard contrast used or a signature of the stimulus complexity.\n\nThis leaves us with several intriguing questions: How would these temporal dynamics shift if the stimuli were task-relevant rather than passive? Furthermore, if we mapped these numerical channels to a standard coordinate system, would we see a more precise overlap in the parietal integration zones?"
+  }
+]
