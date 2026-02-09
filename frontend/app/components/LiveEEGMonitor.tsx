@@ -13,7 +13,7 @@ const COLORS = [
   "#8b5cf6", "#a855f7", "#d946ef", "#ec4899", "#f43f5e",
 ];
 
-// Generate somewhat realistic EEG data
+// Generate realistic EEG data
 function generateEEGSample(t: number, channelIndex: number): number {
   const seed = channelIndex * 137.5;
   const delta = 3.0 * Math.sin(2 * Math.PI * 2.5 * t + seed);
@@ -45,19 +45,16 @@ export default function LiveEEGMonitor() {
   const [streamingText, setStreamingText] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
 
-  // --- REAL CLIENT-SIDE SIGNAL PROCESSING ---
-  // We extract features here to send a lightweight payload to Gemini
+  // Real client-side signal processing
   function extractSignalFeatures() {
     // 1. Calculate Per-Channel Statistics
     const channelStats = CHANNELS.map((name, idx) => {
       const data = dataRef.current[idx].slice(-SAMPLES_VISIBLE);
-      if (data.length === 0) return { channel: name, mean: 0, rms: 0 };
+      if (data.length === 0) return { channel: name, mean: 0, rms: "0", zcr: "0" };
 
       const mean = data.reduce((a, b) => a + b, 0) / data.length;
-      const variance = data.reduce((a, b) => a + (b - mean) ** 2, 0) / data.length;
       const rms = Math.sqrt(data.reduce((a, b) => a + b * b, 0) / data.length);
       
-      // Zero-crossing rate (rough proxy for frequency)
       let zeroCrossings = 0;
       for (let i = 1; i < data.length; i++) {
         if ((data[i] - mean) * (data[i-1] - mean) < 0) zeroCrossings++;
@@ -67,17 +64,17 @@ export default function LiveEEGMonitor() {
       return { channel: name, rms: rms.toFixed(2), zcr: zcr.toFixed(2) };
     });
 
-    // 2. Identify Dominant Band (Heuristic based on ZCR)
-    const avgZCR = channelStats.reduce((acc, curr) => acc + parseFloat(curr.zcr), 0) / channelStats.length;
+    // 2. Identify Dominant Band (Heuristic based on ZCR) - FIXED LINE BELOW
+    const avgZCR = channelStats.reduce((acc, curr) => acc + parseFloat(curr.zcr || "0"), 0) / channelStats.length;
+    
     let dominantBand = "Unknown";
     if (avgZCR < 0.05) dominantBand = "Delta (1-4 Hz)";
     else if (avgZCR < 0.10) dominantBand = "Theta (4-8 Hz)";
-    else if (avgZCR < 0.25) dominantBand = "Alpha (8-13 Hz)"; // Our generator produces mostly Alpha
+    else if (avgZCR < 0.25) dominantBand = "Alpha (8-13 Hz)"; 
     else if (avgZCR < 0.45) dominantBand = "Beta (13-30 Hz)";
     else dominantBand = "Gamma (>30 Hz)";
 
-    // 3. Find Active Regions
-    const sortedByPower = [...channelStats].sort((a, b) => parseFloat(b.rms) - parseFloat(a.rms));
+    const sortedByPower = [...channelStats].sort((a, b) => parseFloat(b.rms || "0") - parseFloat(a.rms || "0"));
     const activeChannels = sortedByPower.slice(0, 3).map(c => c.channel);
 
     return {
@@ -104,7 +101,6 @@ export default function LiveEEGMonitor() {
     canvas.height = height * dpr;
     ctx.scale(dpr, dpr);
 
-    // Background
     ctx.fillStyle = "#08080f";
     ctx.fillRect(0, 0, width, height);
 
@@ -115,12 +111,10 @@ export default function LiveEEGMonitor() {
       const data = dataRef.current[chIdx];
       const baseY = channelH * chIdx + channelH / 2;
 
-      // Label
       ctx.fillStyle = "#334155";
       ctx.font = "9px monospace";
       ctx.fillText(ch, 4, baseY - channelH / 2 + 12);
 
-      // Grid
       ctx.strokeStyle = "#111827";
       ctx.lineWidth = 0.5;
       ctx.beginPath();
@@ -128,7 +122,6 @@ export default function LiveEEGMonitor() {
       ctx.lineTo(width, channelH * (chIdx + 1));
       ctx.stroke();
 
-      // Waveform
       if (data.length < 2) return;
       ctx.strokeStyle = COLORS[chIdx];
       ctx.lineWidth = 1.2;
@@ -201,10 +194,8 @@ export default function LiveEEGMonitor() {
     setStreamingText("");
     setIsStreaming(true);
 
-    // 1. EXTRACT FEATURES CLIENT-SIDE (Lightweight Payload)
     const features = extractSignalFeatures();
     
-    // 2. SEND SUMMARY TO GEMINI (Fast & Real)
     try {
       const res = await fetch("/api/reason", {
         method: "POST",
@@ -214,7 +205,7 @@ export default function LiveEEGMonitor() {
             title: "Live EEG Monitor Capture",
             description: "Real-time EEG segment captured from the live monitor",
             task_context: "Continuous EEG monitoring (Resting State).",
-            features, // Sending the summary, NOT the raw data
+            features,
           },
           stream: true,
         }),
