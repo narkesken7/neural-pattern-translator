@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import BrainTopomap from "./components/BrainTopomap";
 import ComparisonMode from "./components/ComparisonMode";
 import UploadPanel from "./components/UploadPanel";
+import StreamingNarrative from "./components/StreamingNarrative";
+import LiveEEGMonitor from "./components/LiveEEGMonitor";
 // Types
 interface Hypothesis {
   rank: number;
@@ -89,6 +91,8 @@ export default function Home() {
   const [stage, setStage] = useState(STAGES.IDLE);
   const [visibleHypotheses, setVisibleHypotheses] = useState(0);
   const [showMethodology, setShowMethodology] = useState(false);
+  const [streamingText, setStreamingText] = useState("");
+  const [isStreaming, setIsStreaming] = useState(false);
   const [uploadResult, setUploadResult] = useState<any>(null);
   const [uploadProcessing, setUploadProcessing] = useState(false);
 
@@ -189,48 +193,83 @@ export default function Home() {
   }
   async function handleLiveReanalyze() {
     if (!selected) return;
-    const example = examples.find((e: any) => e.id === selected);
-    if (!example) return;
-
-    // Load full example data with features
     const allExamples = await fetch("/examples.json").then((r) => r.json());
     const fullExample = allExamples.find((e: any) => e.id === selected);
+    if (!fullExample) return;
 
     setStage(STAGES.LOADING_PLOTS);
     setVisibleHypotheses(0);
+    setStreamingText("");
+    setIsStreaming(true);
 
     try {
       setStage(STAGES.REASONING);
+
       const res = await fetch("/api/reason", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ example: fullExample }),
+        body: JSON.stringify({ example: fullExample, stream: true }),
       });
-      const data = await res.json();
 
-      if (data.error) {
-        console.error("Live reasoning failed:", data.error);
-        return;
-      }
+      const reader = res.body?.getReader();
+      const decoder = new TextDecoder();
+      let narrativeText = "";
 
-      // Update reasoning with live results
-      setReasoning((prev) =>
-        prev.map((r) =>
-          r.id === selected
-            ? {
-                ...r,
-                structured_analysis: data.structured_analysis,
-                narrative: data.narrative,
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split("\n");
+
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            try {
+              const event = JSON.parse(line.slice(6));
+
+              if (event.type === "structured") {
+                setReasoning((prev) =>
+                  prev.map((r) =>
+                    r.id === selected
+                      ? { ...r, structured_analysis: event.data }
+                      : r
+                  )
+                );
+                setStage(STAGES.PATTERNS);
+                setTimeout(() => setStage(STAGES.HYPOTHESES), 800);
+                const total = event.data.cognitive_hypotheses?.length || 2;
+                for (let i = 0; i < total; i++) {
+                  setTimeout(() => setVisibleHypotheses(i + 1), 800 + 400 * (i + 1));
+                }
+                setTimeout(() => setStage(STAGES.NARRATIVE), 800 + 400 * total + 300);
               }
-            : r
-        )
-      );
 
-      setStage(STAGES.PATTERNS);
-      // Continue staged reveal
-      setTimeout(() => setStage(STAGES.HYPOTHESES), 1000);
+              if (event.type === "token") {
+                narrativeText += event.data;
+                setStreamingText(narrativeText);
+              }
+
+              if (event.type === "done") {
+                setIsStreaming(false);
+                setReasoning((prev) =>
+                  prev.map((r) =>
+                    r.id === selected
+                      ? { ...r, narrative: narrativeText }
+                      : r
+                  )
+                );
+                setTimeout(() => setStage(STAGES.COMPLETE), 500);
+              }
+            } catch {
+              // skip malformed lines
+            }
+          }
+        }
+      }
     } catch (err) {
-      console.error("Live call failed:", err);
+      console.error("Stream failed:", err);
+      setIsStreaming(false);
     }
   }
 
@@ -374,6 +413,19 @@ export default function Home() {
         <div className="max-w-4xl mx-auto px-6">
           <ArchitectureDiagram />
         </div>
+
+
+        {/* Live EEG Monitor */}
+        <div className="max-w-4xl mx-auto px-6 py-12">
+          <p className="text-[10px] text-gray-600 uppercase tracking-widest mb-6">
+            Live Neural Monitor
+          </p>
+          <p className="text-xs text-gray-500 mb-4">
+            Simulated 10-channel EEG stream. Freeze at any moment to let Gemini 3 analyze the captured segment in real time.
+          </p>
+          <LiveEEGMonitor />
+        </div>
+
         {/* Upload Your Own */}
         <div className="max-w-4xl mx-auto px-6 py-12">
           <p className="text-[10px] text-gray-600 uppercase tracking-widest mb-6">
@@ -715,23 +767,31 @@ export default function Home() {
           </div>
         )}
 
+
         {/* Narrative */}
         {stage >= STAGES.NARRATIVE && (
-          <div
-            className={`mb-10 transition-all duration-500 ${
-              stage >= STAGES.NARRATIVE
-                ? "opacity-100"
-                : "opacity-0 translate-y-3"
-            }`}
-          >
-            <SectionLabel text="Interpretation" />
-            <div className="bg-[#0c0c16] border border-gray-800/40 rounded-lg p-6">
-              <p className="text-sm text-gray-400 leading-relaxed whitespace-pre-line">
-                {currentReasoning?.narrative}
-              </p>
+            <div
+              className={`mb-10 transition-all duration-500 ${
+                stage >= STAGES.NARRATIVE
+                  ? "opacity-100"
+                  : "opacity-0 translate-y-3"
+              }`}
+            >
+              <SectionLabel text="Interpretation" />
+              {isStreaming || streamingText ? (
+                <StreamingNarrative
+                  text={streamingText || currentReasoning?.narrative || ""}
+                  isStreaming={isStreaming}
+                />
+              ) : (
+                <div className="bg-[#0c0c16] border border-gray-800/40 rounded-lg p-6">
+                  <p className="text-sm text-gray-400 leading-relaxed whitespace-pre-line">
+                    {currentReasoning?.narrative}
+                  </p>
+                </div>
+              )}
             </div>
-          </div>
-        )}
+          )}
 
         {/* Limitations */}
         {stage >= STAGES.COMPLETE && sa && (

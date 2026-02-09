@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 
 const SYSTEM_PROMPT_PASS1 = `You are a computational neuroscience reasoning engine. You receive extracted EEG features and must produce structured scientific interpretations.
@@ -43,35 +43,36 @@ Respond ONLY with valid JSON matching this exact schema:
 
 const SYSTEM_PROMPT_PASS2 = `You are a neuroscience communicator. You receive a structured scientific analysis of EEG data and must rewrite it as a clear, engaging narrative that a graduate student or interdisciplinary researcher could understand.
 
+Think out loud as you write. Start by noting the most striking finding, then work through the evidence step by step. Express your reasoning process naturally — "Looking at this data, the first thing that stands out is..." or "This is interesting because..."
+
 Rules:
 - Use plain language but don't dumb it down
 - Keep scientific accuracy
-- Make it feel like a knowledgeable colleague explaining findings
-- Include uncertainty naturally ("this likely reflects..." not "this IS...")
-- 200-300 words
+- Make it feel like a knowledgeable colleague thinking through findings live
+- Include uncertainty naturally
+- 250-350 words
 - No bullet points - write in flowing paragraphs
 - End with what questions remain unanswered`;
 
 export async function POST(req: NextRequest) {
   try {
-    const { example } = await req.json();
+    const { example, stream } = await req.json();
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
-      return NextResponse.json(
-        { error: "GEMINI_API_KEY not configured" },
-        { status: 500 }
-      );
+      return new Response(JSON.stringify({ error: "GEMINI_API_KEY not configured" }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     const ai = new GoogleGenAI({ apiKey });
-
     const USE_PRO = process.env.USE_PRO === "true";
     const model1 = USE_PRO ? "gemini-3-pro-preview" : "gemini-3-flash-preview";
     const model2 = "gemini-3-flash-preview";
-
     const featuresText = JSON.stringify(example.features, null, 2);
 
+    // Pass 1: Structured reasoning (non-streaming, we need valid JSON)
     const pass1Prompt = `Analyze the following EEG features and provide structured scientific reasoning.
 
 EXPERIMENT CONTEXT:
@@ -104,13 +105,15 @@ Produce your structured JSON analysis now.`;
     try {
       structured = JSON.parse(pass1Text);
     } catch {
-      return NextResponse.json(
-        { error: "Failed to parse Gemini structured output", raw: pass1Text },
-        { status: 500 }
+      return new Response(
+        JSON.stringify({ error: "Failed to parse structured output", raw: pass1Text }),
+        { status: 500, headers: { "Content-Type": "application/json" } }
       );
     }
 
-    const pass2Prompt = `Here is a structured scientific analysis of EEG data from the following experiment:
+    // If not streaming, return everything at once (backward compatible)
+    if (!stream) {
+      const pass2Prompt = `Here is a structured scientific analysis of EEG data:
 
 EXPERIMENT: ${example.title}
 CONTEXT: ${example.task_context}
@@ -118,9 +121,40 @@ CONTEXT: ${example.task_context}
 STRUCTURED ANALYSIS:
 ${JSON.stringify(structured, null, 2)}
 
-Write a clear, engaging narrative explanation of these findings.`;
+Think through these findings out loud and write a clear narrative.`;
 
-    const pass2Response = await ai.models.generateContent({
+      const pass2Response = await ai.models.generateContent({
+        model: model2,
+        contents: [{ role: "user", parts: [{ text: pass2Prompt }] }],
+        config: {
+          systemInstruction: SYSTEM_PROMPT_PASS2,
+          temperature: 0.6,
+        },
+      });
+
+      return new Response(
+        JSON.stringify({
+          structured_analysis: structured,
+          narrative: pass2Response.text?.trim() || "",
+          model_used: { pass1: model1, pass2: model2 },
+          live: true,
+        }),
+        { headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    // Streaming mode: stream Pass 2 narrative
+    const pass2Prompt = `Here is a structured scientific analysis of EEG data:
+
+EXPERIMENT: ${example.title}
+CONTEXT: ${example.task_context}
+
+STRUCTURED ANALYSIS:
+${JSON.stringify(structured, null, 2)}
+
+Think through these findings out loud and write a clear narrative.`;
+
+    const streamResponse = await ai.models.generateContentStream({
       model: model2,
       contents: [{ role: "user", parts: [{ text: pass2Prompt }] }],
       config: {
@@ -129,16 +163,49 @@ Write a clear, engaging narrative explanation of these findings.`;
       },
     });
 
-    const narrative = pass2Response.text?.trim() || "";
+    // Create a ReadableStream that sends structured data first, then streams narrative
+    const encoder = new TextEncoder();
+    const readable = new ReadableStream({
+      async start(controller) {
+        // First, send the structured analysis as a complete JSON event
+        controller.enqueue(
+          encoder.encode(`data: ${JSON.stringify({ type: "structured", data: structured })}\n\n`)
+        );
 
-    return NextResponse.json({
-      structured_analysis: structured,
-      narrative,
-      model_used: { pass1: model1, pass2: model2 },
-      live: true,
+        // Then stream the narrative token by token
+        try {
+          for await (const chunk of streamResponse) {
+            const text = chunk.text || "";
+            if (text) {
+              controller.enqueue(
+                encoder.encode(`data: ${JSON.stringify({ type: "token", data: text })}\n\n`)
+              );
+            }
+          }
+        } catch (e) {
+          // Stream ended
+        }
+
+        // Signal completion
+        controller.enqueue(
+          encoder.encode(`data: ${JSON.stringify({ type: "done" })}\n\n`)
+        );
+        controller.close();
+      },
+    });
+
+    return new Response(readable, {
+      headers: {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+        Connection: "keep-alive",
+      },
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return new Response(JSON.stringify({ error: message }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 }
